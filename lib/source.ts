@@ -57,11 +57,11 @@ async function fetchJson<T>(url: URL, tries = TRIES): Promise<T | null> {
   return null
 }
 
-function fetchPage(handle: string, cursor?: string | null, tries = TRIES) {
+function fetchPage(handle: string, cursor?: string | null) {
   const url = new URL(`${API}/${handle}/media`)
   url.searchParams.set("count", "100")
   if (cursor) url.searchParams.set("cursor", cursor)
-  return fetchJson<Page>(url, tries)
+  return fetchJson<Page>(url)
 }
 
 // Nơi đặt tài khoản theo X, ví dụ "Vietnam" hoặc "South Asia".
@@ -81,37 +81,18 @@ export async function loadRegion(handle: string): Promise<Region | null> {
     : null
 }
 
-// false chỉ khi nguồn nói rõ là không có tài khoản này; nguồn lỗi thì coi như có.
-async function accountExists(handle: string): Promise<boolean> {
-  try {
-    const res = await fetch(`${API}/${handle}`, {
-      signal: AbortSignal.timeout(10000),
-    })
-    return res.status !== 404
-  } catch {
-    return true
-  }
-}
-
 // timestamps tính bằng giây unix
 export async function loadPosts(handle: string): Promise<Person> {
   const posts = new Map<string, Post>()
   let cursor: string | null | undefined
 
-  // Trang đầu hỏng: hỏi xem có tài khoản này không, để gõ sai tên thì khỏi chờ thử lại.
-  let first = await fetchPage(handle, null, 1)
-  if (!first) {
-    if (!(await accountExists(handle)))
-      throw new Error(`Couldn't find @${handle}. Check the spelling.`)
-    first = await fetchPage(handle)
-  }
-  if (!first)
-    throw new Error("The source is busy right now. Try again in a minute.")
-
   for (let page = 0; page < MAX_PAGES && posts.size < WANTED_POSTS; page++) {
-    const data = page === 0 ? first : await fetchPage(handle, cursor)
+    const data = await fetchPage(handle, cursor)
+    // Nguồn có lúc báo "User not found" cho cả tài khoản có thật, nên không khẳng định là gõ sai.
     if (!data)
-      throw new Error("The source stopped halfway. Try again in a minute.") // thà báo lỗi còn hơn ra giờ sai
+      throw new Error(
+        `Couldn't load @${handle}. Check the spelling, or try again in a minute.`
+      )
     for (const post of data.results ?? []) {
       if (post.author?.screen_name?.toLowerCase() === handle.toLowerCase())
         posts.set(post.id, post)
