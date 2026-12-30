@@ -29,7 +29,7 @@ export type Person = {
 // Luôn lấy đúng số post này để hai lần tra ra cùng kết quả: số post mỗi trang thay đổi thất thường.
 const WANTED_POSTS = 200
 const MAX_PAGES = 12
-const TRIES = 4
+const TRIES = 3
 
 // "https://x.com/levelsio" hoặc "@levelsio" -> "levelsio"; sai thì null.
 export function parseHandle(text: string): string | null {
@@ -47,7 +47,7 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 async function fetchJson<T>(url: URL, tries = TRIES): Promise<T | null> {
   for (let i = 0; i < tries; i++) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(15000) })
+      const res = await fetch(url, { signal: AbortSignal.timeout(10000) })
       if (res.ok) return await res.json()
     } catch {
       /* thử lại */
@@ -57,11 +57,11 @@ async function fetchJson<T>(url: URL, tries = TRIES): Promise<T | null> {
   return null
 }
 
-function fetchPage(handle: string, cursor?: string | null) {
+function fetchPage(handle: string, cursor?: string | null, tries = TRIES) {
   const url = new URL(`${API}/${handle}/media`)
   url.searchParams.set("count", "100")
   if (cursor) url.searchParams.set("cursor", cursor)
-  return fetchJson<Page>(url)
+  return fetchJson<Page>(url, tries)
 }
 
 // Nơi đặt tài khoản theo X, ví dụ "Vietnam" hoặc "South Asia".
@@ -81,20 +81,42 @@ export async function loadRegion(handle: string): Promise<Region | null> {
     : null
 }
 
+// false chỉ khi nguồn nói rõ là không có tài khoản này; nguồn lỗi thì coi như có.
+async function accountExists(handle: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${API}/${handle}`, {
+      signal: AbortSignal.timeout(10000),
+    })
+    return res.status !== 404
+  } catch {
+    return true
+  }
+}
+
 // timestamps tính bằng giây unix
 export async function loadPosts(handle: string): Promise<Person> {
   const posts = new Map<string, Post>()
   let cursor: string | null | undefined
 
+  // Trang đầu hỏng: hỏi xem có tài khoản này không, để gõ sai tên thì khỏi chờ thử lại.
+  let first = await fetchPage(handle, null, 1)
+  if (!first) {
+    if (!(await accountExists(handle)))
+      throw new Error(`Couldn't find @${handle}. Check the spelling.`)
+    first = await fetchPage(handle)
+  }
+  if (!first)
+    throw new Error("The source is busy right now. Try again in a minute.")
+
   for (let page = 0; page < MAX_PAGES && posts.size < WANTED_POSTS; page++) {
-    const data = await fetchPage(handle, cursor)
-    if (!data && posts.size > 0)
+    const data = page === 0 ? first : await fetchPage(handle, cursor)
+    if (!data)
       throw new Error("The source stopped halfway. Try again in a minute.") // thà báo lỗi còn hơn ra giờ sai
-    for (const post of data?.results ?? []) {
+    for (const post of data.results ?? []) {
       if (post.author?.screen_name?.toLowerCase() === handle.toLowerCase())
         posts.set(post.id, post)
     }
-    cursor = data?.cursor?.bottom
+    cursor = data.cursor?.bottom
     if (!cursor) break
   }
 
@@ -103,7 +125,7 @@ export async function loadPosts(handle: string): Promise<Person> {
     .slice(0, WANTED_POSTS)
   if (list.length === 0) {
     throw new Error(
-      `Couldn't find photo or video posts for @${handle}. The account may be private or text-only, or the source is down. Try again in a minute.`
+      `@${handle} has no public photo or video posts, so there is nothing to count.`
     )
   }
   const { author } = list[0]

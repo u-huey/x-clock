@@ -10,8 +10,9 @@ import { ResultCard, ResultSkeleton } from "@/components/result-card"
 import { SiteHeader } from "@/components/site-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { guessPlace, type Guess } from "@/lib/guess"
+import { lookup } from "@/lib/lookup"
 import { placeLabel, placeOfZone, type Place } from "@/lib/places"
-import { loadPosts, loadRegion, parseHandle, type Person } from "@/lib/source"
+import { parseHandle, type Person } from "@/lib/source"
 import { cn } from "@/lib/utils"
 
 const EXAMPLES = ["rauchg", "dhh"]
@@ -47,10 +48,7 @@ export function ClockApp() {
     setLoading(true)
     setError("")
     try {
-      const [person, region] = await Promise.all([
-        loadPosts(handle),
-        loadRegion(handle),
-      ])
+      const { person, region } = await lookup(handle)
       // Nơi đã chọn là của người trước, sang người khác thì đoán lại.
       if (found && found.person.handle !== person.handle) setPicked(null)
       setFound({ person, guess: guessPlace(region, person.timestamps) })
