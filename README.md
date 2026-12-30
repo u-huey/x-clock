@@ -20,3 +20,9 @@ Open http://localhost:3000, or go straight to someone with `/?u=rauchg`.
 - Not affiliated with X.
 
 Built with Next.js and shadcn/ui.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). Use it, change it and share it for anything noncommercial. Commercial use is not allowed.
+
+The shadcn/ui components in `components/ui` and the skill in `.claude/skills/shadcn` come from [shadcn/ui](https://github.com/shadcn-ui/ui) and stay under its MIT license.
