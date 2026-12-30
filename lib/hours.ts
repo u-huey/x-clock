@@ -22,6 +22,21 @@ export function countByHour(timestamps: number[], timeZone: string): number[] {
   return counts
 }
 
+// [giây unix] -> số post trong từng khoảng `size` phút của ngày.
+// size = 10 -> 144 ô, ô số 1 là từ 00:10 đến 00:19.
+export function countBySlot(
+  timestamps: number[],
+  timeZone: string,
+  size: number
+): number[] {
+  const counts = Array<number>(1440 / size).fill(0)
+  for (const t of timestamps) {
+    const { hour, minute } = clockIn(timeZone, new Date(t * 1000))
+    counts[Math.floor((hour * 60 + minute) / size)]++
+  }
+  return counts
+}
+
 // Giờ bắt đầu của 3 tiếng liền nhau có nhiều post nhất (tính cả vòng qua nửa đêm).
 export function bestWindow(counts: number[]): number {
   const sumFrom = (start: number) =>

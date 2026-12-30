@@ -2,7 +2,7 @@
 
 import { DownloadIcon } from "lucide-react"
 
-import { HourBars } from "@/components/hour-bars"
+import { PostGrid } from "@/components/post-grid"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -14,11 +14,13 @@ import {
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { WorldTimes } from "@/components/world-times"
+import { SLOT_MINUTES } from "@/lib/grid"
 import {
   WINDOW_LENGTH,
   bestWindow,
   capitalize,
   countByHour,
+  countBySlot,
   daysCovered,
   formatMinutes,
   roast,
@@ -34,7 +36,7 @@ type Props = {
   myZone: string
 }
 
-// Kết quả của một người: giờ nên gặp, biểu đồ 24 giờ, nút chia sẻ.
+// Kết quả của một người: giờ nên gặp, lưới giờ và phút, nút chia sẻ.
 export function ResultCard({ person, zone, myZone }: Props) {
   const counts = countByHour(person.timestamps, zone)
   const start = bestWindow(counts)
@@ -52,8 +54,8 @@ export function ResultCard({ person, zone, myZone }: Props) {
         </CardTitle>
       </CardHeader>
       <CardContent className="gap-6">
-        <HourBars
-          counts={counts}
+        <PostGrid
+          slots={countBySlot(person.timestamps, zone, SLOT_MINUTES)}
           start={start}
           label={`@${person.handle} posts most from ${from} to ${to}, ${zoneCity(zone)} time`}
         />
@@ -61,7 +63,8 @@ export function ResultCard({ person, zone, myZone }: Props) {
           <p className="text-lg font-medium text-balance">{roast(counts)}</p>
           <p className="text-muted-foreground">
             Based on the last {person.timestamps.length} photo and video posts,
-            over {days} {days > 1 ? "days" : "day"}.
+            over {days} {days > 1 ? "days" : "day"}. Each block is{" "}
+            {SLOT_MINUTES} minutes, and thicker lines mean more posts.
           </p>
         </div>
         <WorldTimes start={start} zone={zone} myZone={myZone} />

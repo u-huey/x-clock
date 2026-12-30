@@ -1,12 +1,19 @@
 // Vẽ ảnh 1600x900 để đăng lên X, dùng đúng màu và font đang hiện trên trang.
 
-import { AXIS_HOURS, BLOCKS, blockCount, inWindow } from "./bars"
-import { inkAt } from "./hatch"
+import {
+  AXIS_HOURS,
+  SLOTS_PER_HOUR,
+  SLOT_MINUTES,
+  inWindow,
+  inkOf,
+  slotLabel,
+} from "./grid"
 import {
   WINDOW_LENGTH,
   bestWindow,
   capitalize,
   countByHour,
+  countBySlot,
   formatMinutes,
   roast,
   zoneCity,
@@ -39,13 +46,16 @@ function box(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
   ctx.fill()
 }
 
-// Một ô 50x35 gạch chéo. ink là phần được tô, từ 0 đến 1.
-function drawBlock(ctx: Ctx, x: number, y: number, ink: number) {
-  const [width, height, step] = [50, 35, 10]
+const CELL = { width: 48, height: 64, radius: 7 }
+
+// Một ô gạch chéo. ink là phần được tô, từ 0 đến 1.
+function drawCell(ctx: Ctx, x: number, y: number, ink: number) {
+  const { width, height, radius } = CELL
+  const step = 14
   const alpha = ctx.globalAlpha
   ctx.save()
   ctx.beginPath()
-  ctx.roundRect(x, y, width, height, 6)
+  ctx.roundRect(x, y, width, height, radius)
   ctx.clip()
   ctx.globalAlpha = ink === 1 ? alpha : alpha * 0.2
   ctx.fillRect(x, y, width, height)
@@ -63,34 +73,39 @@ function drawBlock(ctx: Ctx, x: number, y: number, ink: number) {
   ctx.restore()
 }
 
-// 24 cột xếp từ ô, góc trên trái ở (0, 0)
-function drawBars(ctx: Ctx, counts: number[], start: number) {
-  const [stepX, stepY] = [59.48, 44]
-  const max = Math.max(...counts)
+// Lưới 24 giờ x 6 ô 10 phút kèm nhãn, góc trên trái ở (0, 0)
+function drawGrid(ctx: Ctx, slots: number[], start: number) {
+  const [left, stepX, stepY] = [62, 56.8, 73]
+  const max = Math.max(...slots)
+  const label = { size: 24, color: token("--muted-foreground") }
+  const rowTop = (row: number) => (SLOTS_PER_HOUR - 1 - row) * stepY
 
-  counts.forEach((count, hour) => {
+  slots.forEach((count, slot) => {
+    const hour = Math.floor(slot / SLOTS_PER_HOUR)
     const best = inWindow(hour, start)
-    const filled = blockCount(count, max)
-    for (let row = 0; row < BLOCKS; row++) {
-      const x = Math.round(hour * stepX) // toạ độ nguyên thì cạnh ô mới sắc
-      const y = (BLOCKS - 1 - row) * stepY
-      if (row < filled) {
-        ctx.fillStyle = token(best ? "--best" : "--primary")
-        ctx.globalAlpha = best ? 1 : 0.45
-        drawBlock(ctx, x, y, inkAt(filled - 1 - row))
-      } else {
-        ctx.fillStyle = token(best ? "--best" : "--muted")
-        ctx.globalAlpha = best ? 0.1 : 0.6
-        box(ctx, x, y, 50, 35, 6)
-      }
+    const x = Math.round(left + hour * stepX) // toạ độ nguyên thì cạnh ô mới sắc
+    const y = rowTop(slot % SLOTS_PER_HOUR)
+    if (count > 0) {
+      ctx.fillStyle = token(best ? "--best" : "--primary")
+      ctx.globalAlpha = best ? 1 : 0.45
+      drawCell(ctx, x, y, inkOf(count, max))
+    } else {
+      ctx.fillStyle = token(best ? "--best" : "--muted")
+      ctx.globalAlpha = best ? 0.1 : 0.6
+      box(ctx, x, y, CELL.width, CELL.height, CELL.radius)
     }
   })
   ctx.globalAlpha = 1
+  for (let row = 0; row < SLOTS_PER_HOUR; row++)
+    text(ctx, slotLabel(row), 0, rowTop(row) + 40, label)
   for (const hour of AXIS_HOURS)
-    text(ctx, capitalize(formatMinutes(hour * 60)), hour * stepX, 472, {
-      size: 24,
-      color: token("--muted-foreground"),
-    })
+    text(
+      ctx,
+      capitalize(formatMinutes(hour * 60)),
+      left + hour * stepX,
+      472,
+      label
+    )
 }
 
 // Ảnh đại diện tròn, tâm ở (0, 0)
@@ -171,7 +186,7 @@ export async function drawShareCard(
 
   ctx.save()
   ctx.translate(90, 285)
-  drawBars(ctx, counts, start)
+  drawGrid(ctx, countBySlot(person.timestamps, timeZone, SLOT_MINUTES), start)
   ctx.restore()
 
   text(ctx, roast(counts), 90, 840, { size: 38 })

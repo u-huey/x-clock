@@ -134,62 +134,47 @@
   }
 }
 
-/* Ô gạch chéo: lớp nét phủ lên ô, màu lấy theo màu chữ. --ink là phần được tô, từ 0 đến 1. */
-@property --ink {
+/* Ô gạch chéo: lớp nét phủ lên ô, màu lấy theo màu chữ.
+   --ink là độ dày nét, từ 0 đến 1, cũng chính là số liệu nên không cho chuyển động.
+   --shift là vị trí nét: chạy từ 0 đến 1 thì nét trôi đúng một nhịp. */
+@property --shift {
   syntax: "<number>"; /* khai kiểu số thì trình duyệt mới chuyển động mượt được */
   inherits: true;
-  initial-value: 1;
+  initial-value: 0;
 }
 .hatch::before {
-  --pitch: 3.4px;
-  --line: calc(var(--ink) * var(--pitch));
+  --pitch: 4px;
+  --from: calc(var(--shift) * var(--pitch));
+  --to: calc(var(--from) + var(--ink) * var(--pitch));
   content: "";
   display: block;
   height: 100%;
   background: currentColor;
   mask: repeating-linear-gradient(
     135deg,
-    #000 0 var(--line),
-    #0000 calc(var(--line) + 0.3px) var(--pitch)
+    #000 var(--from) var(--to),
+    #0000 calc(var(--to) + 0.3px) calc(var(--from) + var(--pitch))
   );
 }
-.hatch-top::before {
+.hatch-solid::before {
   mask: none;
 }
 @container (min-width: 32rem) {
   .hatch::before {
-    --pitch: 5px;
+    --pitch: 6px;
   }
-}
-.hatch-column:is(:hover, [data-popup-open]) .hatch {
-  filter: brightness(1.25);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hatch {
-    --start: calc(var(--hour) * 35ms + var(--row) * 40ms);
-    --in: hatch-in 700ms var(--start) backwards ease-out;
-  }
-  /* 1. Ô rơi xuống xếp thành cột, từ nửa đêm sang tối */
+  /* Ô rơi xuống xếp thành cột, từ nửa đêm sang tối */
   .block-drop {
-    animation: block-drop 300ms var(--start) backwards ease-out;
+    animation: block-drop 300ms calc(var(--hour) * 35ms + var(--row) * 40ms)
+      backwards ease-out;
   }
-  /* 2. Cùng lúc đó nét dày dần lên */
-  .hatch::before {
-    animation: var(--in);
-  }
-  /* 3. Sóng nét chạy từ dưới lên: cột xanh chạy mãi, cột khác chỉ chạy khi rê chuột */
-  .hatch-wave::before {
-    animation:
-      var(--in),
-      hatch-wave 2400ms calc(2000ms + var(--row) * 240ms + var(--hour) * 60ms)
-        ease-in-out infinite;
-  }
-  .hatch-column:is(:hover, [data-popup-open])
-    .hatch:not(.hatch-top, .hatch-wave)::before {
-    animation:
-      var(--in),
-      hatch-wave 2400ms calc(var(--row) * 240ms - 2400ms) ease-in-out infinite;
+  /* Nét trôi: ô xanh trôi mãi, ô khác chỉ trôi khi rê chuột */
+  .hatch-flow::before,
+  button:is(:hover, [data-popup-open]) > .hatch::before {
+    animation: hatch-flow 1600ms linear infinite;
   }
 }
 @keyframes block-drop {
@@ -198,17 +183,8 @@
     transform: translateY(-14px);
   }
 }
-@keyframes hatch-in {
-  from {
-    --ink: 0.05;
-  }
-}
-/* Bắt đầu và kết thúc ở độ dày sẵn có của ô nên không bị giật */
-@keyframes hatch-wave {
-  25% {
-    --ink: 0.95;
-  }
-  70% {
-    --ink: 0.2;
+@keyframes hatch-flow {
+  to {
+    --shift: 1;
   }
 }
