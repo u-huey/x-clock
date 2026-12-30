@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe layout</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 15px/1.5 system-ui, sans-serif; color: #222; background: #fff; padding: 32px 24px 64px; }
+  main { max-width: 1240px; margin: 0 auto; display: grid; gap: 56px; }
+  h1 { font-size: 26px; } h2 { font-size: 20px; }
+  p { max-width: 68ch; color: #555; }
+  .frames { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 18px; align-items: flex-start; }
+  figure { display: grid; gap: 6px; } figcaption { font-size: 13px; color: #555; }
+
+  /* Khung màn hình */
+  .screen { border: 2px solid #444; border-radius: 6px; padding: 14px; display: grid; gap: 10px; font-size: 12px; line-height: 1.25; }
+  .desk { width: 500px; height: 330px; }
+  .phone { width: 180px; height: 430px; padding: 10px; gap: 7px; font-size: 11px; }
+
+  /* Khối */
+  .b { border: 1.5px solid #999; background: #f1f1f1; border-radius: 3px; display: grid; place-items: center; text-align: center; padding: 3px 6px; min-width: 0; min-height: 0; }
+  .main { background: #cfcfcf; border-color: #555; font-weight: 600; }
+  .btn { background: #555; border-color: #555; color: #fff; }
+  .plain { border-style: dashed; background: none; }
+  .clock { border-radius: 50%; aspect-ratio: 1; height: 100%; max-width: 100%; justify-self: center; align-self: center; }
+  .row { display: grid; grid-auto-flow: column; gap: 8px; min-height: 0; }
+  .col { display: grid; gap: 8px; min-height: 0; min-width: 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Chọn layout</h1>
+    <p>Ô đậm là thứ mắt phải thấy đầu tiên. Ô đen là nút bấm. Ô nét đứt là chữ phụ.</p>
+  </header>
+
+  <section>
+    <h2>A. Hỏi trước, kết quả sau (nên chọn)</h2>
+    <p>Lúc đầu chỉ có một ô username. Tra xong, ô đó thu lên đầu trang và kết quả chiếm cả màn hình. Nước nằm cạnh giờ, sai thì bấm vào sửa.</p>
+    <div class="frames">
+      <figure>
+        <div class="screen desk" style="grid-template-rows: 1fr auto auto auto 1.2fr">
+          <span></span>
+          <div class="b plain" style="justify-self:center;width:60%">Tiêu đề + một câu giải thích</div>
+          <div class="row" style="grid-template-columns:1fr auto;width:70%;justify-self:center;height:44px">
+            <div class="b main">@username</div><div class="b btn">Xem đồng hồ</div>
+          </div>
+          <div class="b plain" style="justify-self:center">Thử: @levelsio, @rauchg</div>
+          <span></span>
+        </div>
+        <figcaption>Máy tính, lúc mới vào</figcaption>
+      </figure>
+      <figure>
+        <div class="screen desk" style="grid-template-rows: 28px 1fr 34px">
+          <div class="row" style="grid-template-columns:auto 1fr auto"><div class="b plain">Tên web</div><div class="b">@username</div><div class="b btn">Tra</div></div>
+          <div class="row" style="grid-template-columns:1.1fr 1fr">
+            <div class="b main clock">Đồng hồ 24h<br>+ avatar</div>
+            <div class="col" style="grid-template-rows:auto 1.3fr auto auto 1fr">
+              <div class="b plain">Gặp @ten lúc</div>
+              <div class="b main" style="font-size:22px">9 PM</div>
+              <div class="b">Nước (bấm để sửa)</div>
+              <div class="b plain">Câu trêu</div>
+              <div class="b">Giờ của bạn + các thành phố</div>
+            </div>
+          </div>
+          <div class="row" style="grid-template-columns:1fr 1fr"><div class="b btn">Tải ảnh</div><div class="b btn">Đăng lên X</div></div>
+        </div>
+        <figcaption>Máy tính, sau khi tra</figcaption>
+      </figure>
+      <figure>
+        <div class="screen phone" style="grid-template-rows: 26px auto 38px 24px 1fr 34px 46px 30px">
+          <div class="row" style="grid-template-columns:1fr auto"><div class="b">@username</div><div class="b btn">Tra</div></div>
+          <div class="b plain">Gặp @ten lúc</div>
+          <div class="b main" style="font-size:20px">9 PM</div>
+          <div class="b">Nước (sửa)</div>
+          <div class="b main clock" style="height:auto;width:78%">Đồng hồ</div>
+          <div class="b plain">Câu trêu</div>
+          <div class="b">Giờ các thành phố</div>
+          <div class="row" style="grid-template-columns:1fr 1fr"><div class="b btn">Tải</div><div class="b btn">Đăng X</div></div>
+        </div>
+        <figcaption>Điện thoại, sau khi tra</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>B. Đồng hồ ở giữa</h2>
+    <p>Đồng hồ to nhất trang, mọi thứ xếp quanh nó. Nhìn ấn tượng nhất, nhưng giờ nên gặp bị nhỏ lại.</p>
+    <div class="frames">
+      <figure>
+        <div class="screen desk" style="grid-template-columns: 1fr 1.9fr 1fr; grid-template-rows: 1fr 32px">
+          <div class="col" style="align-content:center;grid-auto-rows:minmax(44px,auto)"><div class="b plain">Tiêu đề</div><div class="b">Câu trêu</div><div class="b">Nước (sửa)</div></div>
+          <div class="b main clock" style="height:auto;width:100%">Đồng hồ 24h<br>giữa là avatar<br>và 9 PM</div>
+          <div class="col" style="align-content:center;grid-auto-rows:minmax(44px,auto)"><div class="b">Giờ của bạn</div><div class="b">Các thành phố</div><div class="b btn">Tải / Đăng X</div></div>
+          <div class="row" style="grid-column:1/-1;grid-template-columns:1fr auto"><div class="b">@username</div><div class="b btn">Xem đồng hồ</div></div>
+        </div>
+        <figcaption>Máy tính, trước và sau giống nhau</figcaption>
+      </figure>
+      <figure>
+        <div class="screen phone" style="grid-template-rows: auto 1fr 32px 24px 44px 30px 28px">
+          <div class="b plain">Tiêu đề</div>
+          <div class="b main clock" style="height:auto;width:96%">Đồng hồ<br>+ 9 PM</div>
+          <div class="b">Câu trêu</div>
+          <div class="b">Nước (sửa)</div>
+          <div class="b">Giờ các thành phố</div>
+          <div class="b btn">Tải / Đăng X</div>
+          <div class="row" style="grid-template-columns:1fr auto"><div class="b">@username</div><div class="b btn">Tra</div></div>
+        </div>
+        <figcaption>Điện thoại</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>C. Hai cột (bản đang chạy)</h2>
+    <p>Form luôn nằm bên trái. Hợp để tra nhiều người liên tục, nhưng trên điện thoại form đẩy kết quả xuống dưới màn hình.</p>
+    <div class="frames">
+      <figure>
+        <div class="screen desk" style="grid-template-rows: 40px 1fr">
+          <div class="b plain">Tiêu đề + một câu giải thích</div>
+          <div class="row" style="grid-template-columns:1fr 2.3fr">
+            <div class="col" style="align-content:start;grid-auto-rows:42px"><div class="b main">@username</div><div class="b">Nước</div><div class="b btn">Xem đồng hồ</div></div>
+            <div class="b" style="padding:10px;place-items:stretch;grid-template-rows:1fr 30px;gap:8px">
+              <div class="row" style="grid-template-columns:1fr 1fr">
+                <div class="b main clock" style="height:auto;width:100%">Đồng hồ</div>
+                <div class="col"><div class="b main">9 PM</div><div class="b plain">Câu trêu</div><div class="b">Các thành phố</div></div>
+              </div>
+              <div class="row" style="grid-template-columns:1fr 1fr"><div class="b btn">Tải ảnh</div><div class="b btn">Đăng X</div></div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Máy tính</figcaption>
+      </figure>
+      <figure>
+        <div class="screen phone" style="grid-template-rows: 44px 34px 34px 32px 1fr 24px">
+          <div class="b plain">Tiêu đề + giải thích</div>
+          <div class="b main">@username</div>
+          <div class="b">Nước</div>
+          <div class="b btn">Xem đồng hồ</div>
+          <div class="b main clock" style="height:auto;width:88%">Đồng hồ</div>
+          <div class="b plain">còn nữa, phải cuộn</div>
+        </div>
+        <figcaption>Điện thoại</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>6 kiểu dither</title><style>
+*{box-sizing:border-box;margin:0}body{background:#0a0a0a;color:#fafafa;font:15px/1.5 Inter,system-ui,sans-serif;padding:32px 20px 64px}main{max-width:1240px;margin:auto}h1{font-size:26px}p{color:#a1a1a1}
+#g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:20px;margin-top:24px}section{background:#171717;border:1px solid #2a2a2a;border-radius:14px;padding:18px}h2{font-size:17px}section p{font-size:13px;margin-bottom:14px;min-height:40px}canvas{width:100%;display:block}
+</style><main><h1>6 kiểu dither</h1><p>Cùng dữ liệu của @rauchg, cùng nhịp sóng. Cột xanh là giờ nên gặp.</p><div id="g"></div></main><script>
+const cols=[[0,0],[1,0],[0,0],[0,0],[1,0],[1,0],[3,0],[5,0],[9,0],[7,0],[9,0],[6,0],[10,1],[6,1],[9,1],[5,0],[9,0],[6,0],[4,0],[4,0],[4,0],[4,0],[2,0],[1,0]],U=32,B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const rnd=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
+// Mỗi kiểu vẽ một ô rộng 28, d là độ dày 0..1, (X,Y) là toạ độ thật để hoa văn nối liền giữa các ô
+const px=(c,x,y,s,on)=>{for(let j=0;j<28/s;j++)for(let i=0;i<28/s;i++)if(on(i,j))c.fillRect(x+i*s,y+j*s,s,s)};
+const S=[
+["1. Bayer (đang dùng)","Chấm vuông xếp đều như game cũ. Sắc và gọn.",(c,x,y,d)=>px(c,x,y,3.5,(i,j)=>B[j%4][i%4]<d*16)],
+["2. Halftone","Chấm tròn to nhỏ như in báo, truyện tranh. Mềm mắt nhất.",(c,x,y,d)=>{for(let j=0;j<4;j++)for(let i=0;i<4;i++){c.beginPath();c.arc(x+3.5+i*7,y+3.5+j*7,Math.sqrt(d)*4.6,0,7);c.fill()}}],
+["3. Nhiễu hạt","Hạt ngẫu nhiên như tivi cũ, phim nhựa. Có chất nhưng hơi bẩn.",(c,x,y,d,t)=>px(c,x,y,2,(i,j)=>rnd(i+x+Math.floor(t*8)*17,j+y)<d*.95)],
+["4. Sọc ngang","Vạch dày mỏng như màn hình CRT. Gọn, hiện đại.",(c,x,y,d)=>{for(let j=0;j<4;j++){const q=Math.max(1,d*7);c.fillRect(x,y+j*7+(7-q)/2,28,q)}}],
+["5. Gạch chéo","Nét chéo như ký hoạ bằng bút. Khác lạ, hợp ảnh share.",(c,x,y,d)=>{c.lineWidth=Math.max(.8,d*5.2);c.beginPath();for(let k=-28;k<=28;k+=7){c.moveTo(x+k,y+28);c.lineTo(x+k+28,y)}c.stroke()}],
+["6. Ký tự ASCII","Chữ thay cho chấm, kiểu terminal. Dân dev sẽ thích.",(c,x,y,d)=>{const s=" .:-=+*#%@"[Math.min(9,Math.round(d*9))];c.font="700 12px ui-monospace,Menlo,monospace";c.textAlign="center";c.textBaseline="middle";for(let j=0;j<2;j++)for(let i=0;i<3;i++)c.fillText(s,x+5+i*9,y+8+j*13)}]];
+const W=24*U-4,H=10*U-4,cv=S.map(([a,b])=>{const e=document.createElement("section");e.innerHTML="<h2>"+a+"</h2><p>"+b+"</p><canvas></canvas>";g.append(e);const c=e.lastChild;c.width=W*2;c.height=H*2;const k=c.getContext("2d");k.scale(2,2);return k});
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function draw(ms){const t=ms/1000;cv.forEach((c,n)=>{c.clearRect(0,0,W,H);cols.forEach(([f,best],i)=>{for(let r=0;r<10;r++){const x=i*U,y=(9-r)*U;c.save();c.beginPath();c.roundRect(x,y,28,28,5);c.clip();c.fillStyle=c.strokeStyle=best?"#3ddc84":"#fafafa";c.globalAlpha=r<f?(best?.16:.07):(best?.09:.04);c.fillRect(x,y,28,28);if(r<f){c.globalAlpha=best?1:.45;const top=r===f-1;if(top&&n!==5)c.fillRect(x,y,28,28);else{const fade=Math.max(.25,.8-(f-1-r)*.07);const d=top?1:best?.6+.34*Math.cos((t/2.4-r*.1-i*.025)*6.283):fade;S[n][2](c,x,y,d,best?t:0)}}c.restore()}})})}
+let last=0;function loop(ms){if(ms-last>60){last=ms;draw(ms)}requestAnimationFrame(loop)}draw(0);if(!still)requestAnimationFrame(loop);
+</script></html>
