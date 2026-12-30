@@ -1,21 +1,22 @@
-# Next.js template
+# When are you on X?
 
-This is a Next.js template with shadcn/ui.
+Enter an X username. See when they post, and the best time to catch them.
 
-## Adding components
+No login. The time zone is guessed from the location X shows and the hours the account goes quiet, and you can change it.
 
-To add components to your app, run the following command:
+## Run it
 
 ```bash
-npx shadcn@latest add button
+bun install
+bun run dev
 ```
 
-This will place the ui components in the `components` directory.
+Open http://localhost:3000, or go straight to someone with `/?u=rauchg`.
 
-## Using components
+## Good to know
 
-To use the components in your app, import them as follows:
+- It reads the latest 200 public posts that have a photo or a video. Text posts and replies are not counted.
+- Data comes from [FxTwitter](https://github.com/FxEmbed/FxEmbed), an unofficial source that sometimes fails. If it does, try again in a minute.
+- Not affiliated with X.
 
-```tsx
-import { Button } from "@/components/ui/button";
-```
+Built with Next.js and shadcn/ui.
